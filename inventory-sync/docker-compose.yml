@@ -1,0 +1,75 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports: ['27017:27017']
+    volumes: ['mongo-data:/data/db']
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits: { memory: 1g }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # B3 -- 20,000 queued events survive a crash only if Redis actually persists
+    # them. appendfsync everysec bounds the loss window to ~1s of accepted
+    # webhooks; noeviction guarantees a full instance refuses writes instead of
+    # silently evicting queued jobs.
+    command: >
+      redis-server
+      --appendonly yes
+      --appendfsync everysec
+      --maxmemory 512mb
+      --maxmemory-policy noeviction
+    ports: ['6379:6379']
+    volumes: ['redis-data:/data']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits: { memory: 640m }
+
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/inventory
+      REDIS_HOST: redis
+    ports: ['${API_PORT:-3000}:3000']
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits: { memory: 512m }
+
+  # Local stand-in for the external provider, so the stack runs end to end with
+  # one command. Not part of the service.
+  provider-stub:
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /app
+    volumes: ['./scripts:/app:ro']
+    command: ['node', 'fake-provider.js']
+    expose: ['4000']
+    deploy:
+      resources:
+        limits: { memory: 128m }
+
+volumes:
+  mongo-data:
+  redis-data:

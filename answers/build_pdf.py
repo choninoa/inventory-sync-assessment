@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Renders the assessment answers to a PDF. Run: python3 answers/build_pdf.py"""
+"""Renders the assessment answers to a PDF.
+
+    python3 answers/build_pdf.py       # English  -> Assessment-Answers.pdf
+    python3 answers/build_pdf.py es    # Spanish  -> Respuestas-Prueba-Tecnica.pdf
+"""
+import importlib
 import os
 import sys
 
@@ -13,15 +18,30 @@ from reportlab.platypus import (BaseDocTemplate, Frame, KeepTogether, PageBreak,
                                 TableStyle)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from content import CANDIDATE, CONTENT  # noqa: E402
+
+LANGS = {
+    "en": {
+        "module": "content",
+        "out": "Assessment-Answers.pdf",
+        "title": "Technical Assessment — Backend Engineer (Node.js / NestJS)",
+        "subtitle": "Answers to Parts A, B and C. Code for Parts B and C: "
+                    "<font face='Courier'>./inventory-sync</font> (NestJS + MongoDB + Redis/BullMQ).",
+    },
+    "es": {
+        "module": "content_es",
+        "out": "Respuestas-Prueba-Tecnica.pdf",
+        "title": "Prueba Técnica — Backend Engineer (Node.js / NestJS)",
+        "subtitle": "Respuestas a las Partes A, B y C. Código de las Partes B y C: "
+                    "<font face='Courier'>./inventory-sync</font> (NestJS + MongoDB + Redis/BullMQ).",
+    },
+}
 
 INK = colors.HexColor("#1a1a1a")
 MUTED = colors.HexColor("#6b6b6b")
 ACCENT = colors.HexColor("#0f4c81")
 RULE = colors.HexColor("#d8d8d8")
 CODE_BG = colors.HexColor("#f5f5f3")
-
-TITLE = "Technical Assessment - Backend Engineer (Node.js / NestJS)"
+QUESTION_BG = colors.HexColor("#eef2f7")
 
 base = getSampleStyleSheet()
 S = {
@@ -49,6 +69,10 @@ S = {
                            leading=9.6, textColor=INK, backColor=CODE_BG,
                            borderPadding=(6, 6, 6, 6), leftIndent=2, spaceBefore=4,
                            spaceAfter=8),
+    "q": ParagraphStyle("q", parent=base["Normal"], fontName="Helvetica", fontSize=9,
+                        leading=12.6, textColor=INK, alignment=TA_JUSTIFY,
+                        backColor=QUESTION_BG, borderPadding=(7, 8, 7, 8),
+                        spaceBefore=2, spaceAfter=9),
     "th": ParagraphStyle("th", parent=base["Normal"], fontName="Helvetica-Bold",
                          fontSize=8.6, leading=11.5, textColor=INK),
     "td": ParagraphStyle("td", parent=base["Normal"], fontName="Helvetica", fontSize=8.6,
@@ -60,7 +84,7 @@ def decorate(canvas, doc):
     canvas.saveState()
     canvas.setFont("Helvetica", 7.5)
     canvas.setFillColor(MUTED)
-    canvas.drawString(20 * mm, 12 * mm, "Technical Assessment - Backend Engineer (Node.js / NestJS)")
+    canvas.drawString(20 * mm, 12 * mm, doc.title)
     canvas.drawRightString(A4[0] - 20 * mm, 12 * mm, str(doc.page))
     canvas.setStrokeColor(RULE)
     canvas.setLineWidth(0.4)
@@ -68,7 +92,11 @@ def decorate(canvas, doc):
     canvas.restoreState()
 
 
-def build(out_path):
+def build(out_path, lang):
+    spec = LANGS[lang]
+    content = importlib.import_module(spec["module"])
+    CANDIDATE, CONTENT, TITLE = content.CANDIDATE, content.CONTENT, spec["title"]
+
     doc = BaseDocTemplate(out_path, pagesize=A4, title=TITLE, author=CANDIDATE or "",
                           leftMargin=20 * mm, rightMargin=20 * mm,
                           topMargin=18 * mm, bottomMargin=20 * mm)
@@ -76,11 +104,9 @@ def build(out_path):
     doc.addPageTemplates([PageTemplate(id="main", frames=[frame], onPage=decorate)])
 
     story = [Paragraph(TITLE, S["title"])]
-    sub = "Answers to Parts A, B and C."
+    sub = spec["subtitle"]
     if CANDIDATE:
         sub = f"<b>{CANDIDATE}</b> &nbsp;&middot;&nbsp; " + sub
-    sub += (" Code for Parts B and C: <font face='Courier'>./inventory-sync</font> "
-            "(NestJS + MongoDB + Redis/BullMQ).")
     story.append(Paragraph(sub, S["subtitle"]))
 
     for kind, payload in CONTENT:
@@ -116,5 +142,9 @@ def build(out_path):
 
 
 if __name__ == "__main__":
+    lang = sys.argv[1] if len(sys.argv) > 1 else "en"
+    if lang not in LANGS:
+        sys.exit(f"unknown language {lang!r}; choose one of {', '.join(LANGS)}")
+
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    build(os.path.join(root, "Assessment-Answers.pdf"))
+    build(os.path.join(root, LANGS[lang]["out"]), lang)

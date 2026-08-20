@@ -13,11 +13,11 @@ export class OrderRepository {
   constructor(@InjectModel(Order.name) private readonly model: Model<Order>) {}
 
   /** pending -> charging. Returns null if someone else already claimed it. */
-  claim(orderId: string, idempotencyKey: string): Promise<Order | null> {
+  claim(orderId: string): Promise<Order | null> {
     return this.model
       .findOneAndUpdate(
         { _id: orderId, status: 'pending' },
-        { $set: { status: 'charging', idempotencyKey } },
+        { $set: { status: 'charging' } },
         { new: true },
       )
       .lean<Order>()

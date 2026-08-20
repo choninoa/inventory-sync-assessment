@@ -22,9 +22,6 @@ export class Order {
   chargeId?: string;
 
   @Prop()
-  idempotencyKey?: string;
-
-  @Prop()
   failureReason?: string;
 }
 

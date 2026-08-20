@@ -23,10 +23,8 @@ class FakeOrderRepository implements Partial<OrderRepository> {
     return { ...order };
   }
 
-  claim(orderId: string, idempotencyKey: string): Promise<Order | null> {
-    return Promise.resolve(
-      this.transition(orderId, 'pending', { status: 'charging', idempotencyKey }),
-    );
+  claim(orderId: string): Promise<Order | null> {
+    return Promise.resolve(this.transition(orderId, 'pending', { status: 'charging' }));
   }
 
   markPaid(orderId: string, chargeId: string): Promise<Order | null> {

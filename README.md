@@ -3,15 +3,16 @@
 **Benediorkis Noa**
 
 - **`Assessment-Answers.pdf`** — written answers for Parts A, B and C.
-- **`Respuestas-Prueba-Tecnica.pdf`** — the same answers in Spanish, each one under its question.
 - **`inventory-sync/`** — NestJS service implementing Part B, plus the rewritten `PaymentService`
   from Part C.
 - **`answers/`** — source of both PDFs:
 
   ```bash
   python3 answers/build_pdf.py      # English -> Assessment-Answers.pdf
-  python3 answers/build_pdf.py es   # Spanish -> Respuestas-Prueba-Tecnica.pdf
+  python3 answers/build_pdf.py es   # Spanish  -> Respuestas-Prueba-Tecnica.pdf
   ```
+
+  The Spanish build puts each question above its answer. Only the English PDF is committed.
 
 ## Running
 

@@ -4,6 +4,13 @@ import { GatewayClient } from './gateway.client';
 import { Order } from './schemas/order.schema';
 
 /**
+ * Derived rather than stored: a retry, or the sweeper that reconciles orders
+ * stuck in `charging`, computes the same key from the same order id. The
+ * gateway is what enforces the idempotency; this is only the key it keys on.
+ */
+const idempotencyKeyFor = (orderId: string): string => `order:${orderId}`;
+
+/**
  * Part C -- the original did `read -> if paid return -> charge -> save`, a
  * check-then-act race: two concurrent calls both read `pending` and the
  * customer is charged twice. The fix is to claim the order atomically before
@@ -19,7 +26,7 @@ export class PaymentService {
   ) {}
 
   async processPayment(orderId: string): Promise<Order> {
-    const claimed = await this.orders.claim(orderId, `order:${orderId}`);
+    const claimed = await this.orders.claim(orderId);
     if (!claimed) return this.resolveUnclaimed(orderId);
 
     const chargeId = await this.charge(claimed, orderId);
@@ -41,7 +48,7 @@ export class PaymentService {
       const charge = await this.gateway.charge({
         customerId: order.customerId,
         amount: order.amount,
-        idempotencyKey: order.idempotencyKey!,
+        idempotencyKey: idempotencyKeyFor(orderId),
       });
       return charge.id;
     } catch (error) {

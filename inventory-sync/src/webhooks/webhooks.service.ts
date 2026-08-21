@@ -29,7 +29,10 @@ export class WebhooksService {
         // write in ProductRepository is the durable one.
         jobId: dto.eventId,
         attempts: 8,
-        backoff: { type: 'exponentialJitter', delay: 1000 },
+        // A4 -- full jitter (`jitter: 1` spreads each retry uniformly over
+        // [0, 2^n x delay]). Without it every job that failed during the same
+        // outage retries in lockstep and knocks the provider over again.
+        backoff: { type: 'exponential', delay: 1000, jitter: 1 },
         removeOnComplete: { age: 3600, count: 10_000 },
         removeOnFail: false,
       },

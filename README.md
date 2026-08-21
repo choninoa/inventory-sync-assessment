@@ -82,7 +82,7 @@ tags, the signature security scheme, error responses — is declared explicitly.
 |---|---|
 | A1 — idempotency | `webhooks.service.ts` (`jobId = eventId`) + `product.repository.ts` (conditional write) |
 | A2 — guard vs interceptor vs middleware | `webhooks/signature.guard.ts` |
-| A4 — retries on 503 | `inventory.processor.ts` (jittered backoff, `Worker.RateLimitError`, DLQ) |
+| A4 — retries on 503 | `webhooks.service.ts` (jittered backoff options) + `inventory.processor.ts` (`Worker.RateLimitError`, DLQ) |
 | B1 — architecture | `webhooks/` → BullMQ → `inventory/` → Mongo → `inventory.controller.ts` |
 | B2 — rate limit | `workerOptions` in `config/configuration.ts`, applied in `inventory.processor.ts` |
 | B3 — crash recovery | `docker-compose.yml` (AOF, `noeviction`), `stalledInterval`, `enableShutdownHooks()` |

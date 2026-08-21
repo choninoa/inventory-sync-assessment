@@ -12,12 +12,6 @@ import { MetricsService } from '../metrics/metrics.service';
   // B3 -- a job whose worker died has its lock expire and is picked up again.
   stalledInterval: 30_000,
   maxStalledCount: 3,
-  settings: {
-    // A4 -- full jitter. Without it every job that failed during the same
-    // outage retries in lockstep and knocks the provider over again.
-    backoffStrategy: (attemptsMade: number): number =>
-      Math.round(Math.random() * Math.min(1000 * 2 ** attemptsMade, 60_000)),
-  },
 })
 export class InventoryProcessor extends WorkerHost {
   private readonly logger = new Logger(InventoryProcessor.name);

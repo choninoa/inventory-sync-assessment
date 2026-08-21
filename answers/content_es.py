@@ -93,10 +93,10 @@ CONTENT = [
     ("p", "<b>No son alternativas.</b> OAuth2 es un protocolo de autorizaci&oacute;n delegada (flujos, grants, "
           "endpoints de token). JWT es un formato de token (claims firmados). OAuth2 puede emitir tokens opacos, y "
           "hay JWTs fuera de OAuth2."),
-    ("p", "<b>&iquest;Autenticaci&oacute;n o autorizaci&oacute;n?</b> Estrictamente ninguna: un JWT es un "
-          "contenedor. En la pr&aacute;ctica, un access token &mdash;a menudo un JWT&mdash; se usa para "
-          "<b>autorizar</b>; la autenticaci&oacute;n es el evento que lo emiti&oacute; (en OIDC, el "
-          "<font face='Courier'>id_token</font>)."),
+    ("p", "<b>Autorizaci&oacute;n.</b> El API valida el token para decidir qu&eacute; puede hacer quien llama; la "
+          "autenticaci&oacute;n es el evento anterior que lo emiti&oacute;. El matiz que conviene mantener: un "
+          "<font face='Courier'>id_token</font> de OIDC tambi&eacute;n es un JWT y ese s&iacute; transporta "
+          "autenticaci&oacute;n, as&iacute; que lo preciso es afirmarlo del access token, no de los JWT en general."),
     ("p", "<b>Refresh token en un cliente web</b>, de mejor a peor:"),
     ("b", "<b>BFF</b> &mdash; el token nunca llega al navegador."),
     ("b", "<b>Cookie httpOnly + Secure + SameSite</b> acotada a la ruta de refresh, con protecci&oacute;n CSRF, "

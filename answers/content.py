@@ -75,9 +75,10 @@ CONTENT = [
     ("p", "<b>They are not alternatives.</b> OAuth2 is a delegated-authorisation protocol (flows, grants, token "
           "endpoints). JWT is a token format (signed claims). OAuth2 can issue opaque tokens; JWTs exist outside "
           "OAuth2."),
-    ("p", "<b>Authentication or authorisation?</b> Strictly neither &mdash; a JWT is a container. In practice an "
-          "access token, often a JWT, is used for <b>authorisation</b>; authentication is the event that minted it "
-          "(in OIDC, the <font face='Courier'>id_token</font>)."),
+    ("p", "<b>Authorisation.</b> The API validates the token to decide what the caller may do; authentication is "
+          "the earlier event that minted it. The nuance worth keeping: an OIDC "
+          "<font face='Courier'>id_token</font> is also a JWT, and that one does carry authentication &mdash; so "
+          "the precise claim is about the access token, not about JWTs in general."),
     ("p", "<b>Refresh token in a web client</b>, best first:"),
     ("b", "<b>BFF</b> &mdash; the token never reaches the browser."),
     ("b", "<b>httpOnly + Secure + SameSite cookie</b> scoped to the refresh path, with CSRF protection, rotation and "
